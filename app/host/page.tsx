@@ -36,7 +36,7 @@ export default function HostPage() {
     } catch (e) {
       if (e instanceof ApiError && e.data.needPin) {
         setPhase("pin");
-        setPinError(pinValue ? "Wrong PIN" : "");
+        setPinError(e.message);
       } else setPhase("error");
     }
   }, []);

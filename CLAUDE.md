@@ -5,8 +5,10 @@ Da Queue: a shared YouTube music queue for house parties. A laptop on the TV run
 ## Commands
 
 - `npm run dev`: dev server on 0.0.0.0:3000 (phones can reach it by LAN IP)
-- `npm run typecheck`: `tsc --noEmit`. Run it after changes; there's no test suite.
-- `npm run build`: production build (also typechecks)
+- `npm run typecheck`: `tsc --noEmit`
+- `npm test`: Vitest unit tests in `test/`. `test/api.test.ts` calls the real route handlers against the in-memory store with `fetch` (oEmbed) stubbed. Add a test there for any new API behaviour.
+- `npm run build`: production build
+- CI (`.github/workflows/ci.yml`) runs typecheck → test → build on every push to main and on every PR. Run all three before pushing.
 
 ## Architecture
 
@@ -23,7 +25,7 @@ Da Queue: a shared YouTube music queue for house parties. A laptop on the TV run
 
 ## API routes
 
-`POST /api/party` (create; needs `HOST_PIN` if that's set) · `GET|DELETE /api/party/[code]` · `POST /api/party/[code]/queue` (add by link or video id; the title is looked up through oEmbed on the server, never trusted from the client) · `POST /api/party/[code]/action` (host actions in `HostAction`; guests can only `remove` their own songs) · `GET /api/search` (YouTube Data API, cached 6h under `search:v3:`; bump the version when the ranking changes)
+`POST /api/party` (create; needs `HOST_PIN` if that's set, with 5 tries per IP per 15 min, counted atomically *before* the check) · `GET|DELETE /api/party/[code]` · `POST /api/party/[code]/queue` (add by link or video id; the title is looked up through oEmbed on the server, never trusted from the client) · `POST /api/party/[code]/action` (host actions in `HostAction`; guests can only `remove` their own songs) · `GET /api/search` (YouTube Data API, cached 6h under `search:v3:`; bump the version when the ranking changes)
 
 ## Rules that matter
 

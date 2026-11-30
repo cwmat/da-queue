@@ -11,6 +11,8 @@ interface KV {
   set(key: string, value: unknown, ttlSec: number): Promise<void>;
   setNx(key: string, value: string, ttlMs: number): Promise<boolean>;
   del(key: string): Promise<void>;
+  /** Increment a counter; its expiry starts on the first increment. Returns the new value. */
+  incr(key: string, ttlSec: number): Promise<number>;
 }
 
 const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
@@ -27,6 +29,11 @@ function redisKV(redis: Redis): KV {
     },
     async del(key) {
       await redis.del(key);
+    },
+    async incr(key, ttlSec) {
+      const n = await redis.incr(key);
+      if (n === 1) await redis.expire(key, ttlSec);
+      return n;
     },
   };
 }
@@ -60,6 +67,12 @@ function memoryKV(): KV {
     },
     async del(key) {
       map.delete(key);
+    },
+    async incr(key, ttlSec) {
+      const e = live(key);
+      const n = Number(e ? JSON.parse(e.v) : 0) + 1;
+      map.set(key, { v: JSON.stringify(n), exp: e ? e.exp : Date.now() + ttlSec * 1000 });
+      return n;
     },
   };
 }

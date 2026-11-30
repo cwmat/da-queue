@@ -36,7 +36,7 @@ A dead-simple shared music queue for house parties. Your laptop, hooked up to th
 3. *(Optional, recommended)* **Song search:** in [Google Cloud Console](https://console.cloud.google.com/), create a project, enable **YouTube Data API v3**, and create an **API key** (restrict it to that API). Add it as the env var `YOUTUBE_API_KEY`.
    - The free quota is 10,000 units/day. A search costs about 101 units, so that's roughly **95 unique searches a day**. Repeated searches come from the cache. Pasting links never uses quota.
    - Without a key, guests paste links instead: in the YouTube Music app, tap **Share → Copy link**, then hit **Paste** in Da Queue.
-4. *(Optional)* Set `HOST_PIN` to require a PIN to start a party. This stops strangers who find your URL from creating parties and using up your search quota.
+4. *(Optional)* Set `HOST_PIN` to require a PIN to start a party. This stops strangers who find your URL from creating parties and using up your search quota. Each IP gets 5 tries, then it's locked out for 15 minutes.
 5. Redeploy so the env vars take effect.
 
 ## Party night
@@ -66,6 +66,16 @@ Open `http://localhost:3000/host` on the laptop. Phones use `http://<laptop-LAN-
 - Guests can remove their own songs. Each guest can have up to 15 songs waiting, and the queue holds up to 300.
 - Skips are safe to double-tap: the server only skips the song you were looking at.
 - Parties expire 2 days after the last change, or the host can click **New party**.
+
+## Development
+
+```bash
+npm run typecheck
+npm test           # Vitest: lib helpers + the API routes end to end (in-memory store)
+npm run build
+```
+
+GitHub Actions runs all three on every push to `main` and on every pull request.
 
 ## Stack
 
