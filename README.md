@@ -6,6 +6,8 @@ A dead-simple shared music queue for house parties. Your laptop, hooked up to th
 - **Phones** (`/p/ABCD`): search or paste a link to add songs, see what's playing and what's next, and remove your own songs.
 - **Phone remote**: the host can scan a private QR code and get skip, pause, reorder, remove, and clear from their own phone.
 - **Wi-Fi only**: by default only devices on the host's home network can join.
+- **🙈 Obscure mode**: hides what's up next and who queued each song, so people can guess. Guests still see their own picks. The host's phone remote can peek.
+- **Skip to**: the host taps a song in Up next → **⏭ Skip to** (after a confirmation) to jump straight to it.
 
 ## How it works
 
@@ -25,7 +27,7 @@ A dead-simple shared music queue for house parties. Your laptop, hooked up to th
 - Playback only goes through the **official YouTube IFrame Player**. The player stays visible and nothing covers it while a video plays. There's no audio extraction, no downloading, and no ad blocking.
 - **YouTube Premium:** sign in to YouTube with your Premium account **in the same browser** that runs `/host`. YouTube then plays embeds ad-free. The app doesn't touch ads; YouTube handles it. The player loads from `youtube.com` (not `youtube-nocookie.com`) so your sign-in carries over.
 - Videos whose owners turned off embedding can't play outside YouTube. They're rejected when someone adds them, or skipped automatically.
-- Search uses the official Data API with `videoEmbeddable=true`. Results are cached for 6 hours (well within the API policy limits), and the app links to the YouTube Terms and Google Privacy Policy.
+- Search uses the official Data API with `videoEmbeddable=true`. Results are re-ranked so official music videos come first and auto-generated "Topic" still-image tracks, lyric videos and covers go lower. Results are cached for 6 hours (well within the API policy limits), and the app links to the YouTube Terms and Google Privacy Policy.
 
 ## Deploy to Vercel
 
@@ -60,7 +62,7 @@ Open `http://localhost:3000/host` on the laptop. Phones use `http://<laptop-LAN-
 
 ## Queue rules
 
-- Songs play in the order they're added. The host can move them up or down, play one next, remove any song, or clear the queue.
+- Songs play in the order they're added. The host taps a song for options: skip to it (this drops the current song and everything ahead of it), play it next, move it up or down, or remove it. The host can also clear the queue.
 - Guests can remove their own songs. Each guest can have up to 15 songs waiting, and the queue holds up to 300.
 - Skips are safe to double-tap: the server only skips the song you were looking at.
 - Parties expire 2 days after the last change, or the host can click **New party**.

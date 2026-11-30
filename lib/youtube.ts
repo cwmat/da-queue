@@ -79,15 +79,37 @@ function isoDuration(iso: string): number | undefined {
   return d * 86400 + h * 3600 + mi * 60 + s;
 }
 
+const RESULTS_SHOWN = 15;
+
+/**
+ * Heuristic "is this the real music video?" score. Pushes official videos up and
+ * auto-generated art tracks ("Artist - Topic" uploads with a still image),
+ * lyric/audio uploads and covers down. Nothing is filtered out, only reordered.
+ */
+export function videoScore(title: string, channel: string, description: string): number {
+  const t = title.toLowerCase();
+  let s = 0;
+  if (/official\s+(music\s+)?video|\(official\s+mv\)|\bm\/v\b|\bofficial\s+mv\b/.test(t)) s += 5;
+  else if (/\bmusic video\b|\bmv\b/.test(t)) s += 2;
+  if (/vevo$/i.test(channel)) s += 3;
+  if (/\s-\s+topic$/i.test(channel) || /^provided to youtube by/i.test(description.trim())) s -= 4;
+  if (/\blyrics?\b|\blyric video\b|\(audio\)|\[audio\]|official audio|visuali[sz]er|\baudio only\b/.test(t)) s -= 3;
+  if (/\b(cover|karaoke|instrumental|reaction|nightcore|8d|slowed|sped up|reverb|1 hour|10 hours)\b/.test(t)) s -= 3;
+  if (/\blive\b/.test(t)) s -= 1;
+  return s;
+}
+
 /** YouTube Data API v3 search, limited to embeddable music videos. ~101 quota units per call. */
 export async function searchYouTube(q: string, key: string): Promise<SearchResult[]> {
   const params = new URLSearchParams({
     part: "snippet",
     type: "video",
     videoEmbeddable: "true",
-    videoSyndicated: "true",
+    // Note: don't add videoSyndicated=true. It filters out most VEVO / label
+    // official videos, which embed fine.
     videoCategoryId: "10",
-    maxResults: "15",
+    // Same quota cost as 15 results; the extra ones give the re-ranking room to work.
+    maxResults: "30",
     q,
     key,
   });
@@ -101,13 +123,19 @@ export async function searchYouTube(q: string, key: string): Promise<SearchResul
         : "Search failed. Paste a YouTube link instead.",
     );
   }
-  type Item = { id: { videoId: string }; snippet: { title: string; channelTitle: string } };
+  type Item = { id: { videoId: string }; snippet: { title: string; channelTitle: string; description?: string } };
   const j = (await res.json()) as { items?: Item[] };
-  const results: SearchResult[] = (j.items ?? []).map((it) => ({
-    videoId: it.id.videoId,
-    title: decodeEntities(it.snippet.title),
-    channel: cleanChannel(decodeEntities(it.snippet.channelTitle)),
-  }));
+  const results: SearchResult[] = (j.items ?? [])
+    .map((it, rank) => {
+      const title = decodeEntities(it.snippet.title);
+      const channel = decodeEntities(it.snippet.channelTitle);
+      // Blend YouTube's relevance order with how "music video"-ish the result looks.
+      const score = videoScore(title, channel, it.snippet.description ?? "") - rank * 0.5;
+      return { videoId: it.id.videoId, title, channel: cleanChannel(channel), score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, RESULTS_SHOWN)
+    .map(({ score: _s, ...r }) => r);
   if (results.length) {
     const ids = results.map((r) => r.videoId).join(",");
     const dres = await fetch(

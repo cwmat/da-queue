@@ -48,11 +48,14 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; hostToken?: string | null } = {}) {
+  // The guest id lets the server show you your own songs while obscure mode is on.
+  const guestId = read<Me>("dq:me")?.guestId;
   const res = await fetch(path, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     headers: {
       ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(opts.hostToken ? { "x-host-token": opts.hostToken } : {}),
+      ...(guestId ? { "x-guest-id": guestId } : {}),
     },
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     cache: "no-store",

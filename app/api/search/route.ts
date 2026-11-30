@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     if (!apiKey) throw new HttpError(501, "Search isn't set up. Paste a YouTube link instead.");
     if (q.length < 2) return Response.json({ results: [] });
 
-    const cacheKey = `search:${q.toLowerCase().replace(/\s+/g, " ")}`;
+    const cacheKey = `search:v3:${q.toLowerCase().replace(/\s+/g, " ")}`;
     const cached = await kv.get<SearchResult[]>(cacheKey);
     if (cached) return Response.json({ results: cached });
 

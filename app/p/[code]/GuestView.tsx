@@ -17,6 +17,7 @@ export function GuestView({ code }: { code: string }) {
   const [nameDraft, setNameDraft] = useState("");
   const [remote, setRemote] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("add");
+  const [peek, setPeek] = useState(false);
   const toast = useToast();
 
   // Identity lives in localStorage; a "?k=" link (from the host's remote QR) grants host controls.
@@ -146,6 +147,7 @@ export function GuestView({ code }: { code: string }) {
           track={np}
           paused={party.paused}
           host={isHost}
+          hideBy={party.obscure && !peek}
           onTogglePause={() => act({ action: "setPaused", paused: !party.paused })}
           onSkip={() => np && act({ action: "advance", from: np.id })}
         />
@@ -179,6 +181,7 @@ export function GuestView({ code }: { code: string }) {
               {party.queue.length} up next
               {queueLength(party.queue) ? ` · ${queueLength(party.queue)}` : ""}
               {mineQueued ? ` · ${mineQueued} yours` : ""}
+              {party.obscure ? " · 🙈" : ""}
             </span>
             {isHost && party.queue.length > 1 ? (
               <button
@@ -189,10 +192,16 @@ export function GuestView({ code }: { code: string }) {
               </button>
             ) : null}
           </div>
+          {party.obscure ? (
+            <p className="hint obscure-note">
+              🙈 Obscure mode is on. Everyone else&apos;s picks are a mystery. Guess away!
+            </p>
+          ) : null}
           <QueueList
             tracks={party.queue}
             host={isHost}
             guestId={me.guestId}
+            obscure={isHost && party.obscure && !peek}
             onAction={(a: QueueAction) => act({ ...a, guestId: me.guestId })}
             empty={
               <>
@@ -217,6 +226,23 @@ export function GuestView({ code }: { code: string }) {
               <span className="toggle-ui" />
               <span>Only phones on the home Wi-Fi can join</span>
             </label>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={party.obscure}
+                onChange={(e) => {
+                  setPeek(false);
+                  act({ action: "setObscure", obscure: e.target.checked });
+                }}
+              />
+              <span className="toggle-ui" />
+              <span>🙈 Obscure mode: hide what&apos;s up next and who queued it</span>
+            </label>
+            {party.obscure ? (
+              <button className="btn btn-ghost btn-sm" onClick={() => setPeek((v) => !v)}>
+                {peek ? "🙈 Stop peeking" : "👀 Peek (just on this phone)"}
+              </button>
+            ) : null}
           </section>
         ) : null}
 

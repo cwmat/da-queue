@@ -42,6 +42,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
           p.queue.unshift(t);
           break;
         }
+        case "skipTo": {
+          // Jump straight to a queued song: the current song and every song
+          // ahead of the target are dropped.
+          const i = find(p, body.trackId);
+          p.queue.splice(0, i);
+          finishCurrent(p);
+          break;
+        }
+        case "setObscure":
+          p.obscure = Boolean(body.obscure);
+          break;
         case "move": {
           const [t] = p.queue.splice(find(p, body.trackId), 1);
           const to = Math.max(0, Math.min(p.queue.length, Math.floor(Number(body.to) || 0)));
@@ -59,7 +70,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       }
     });
 
-    return Response.json(toPublic(party, host));
+    return Response.json(toPublic(party, host, req));
   } catch (e) {
     return errorResponse(e);
   }

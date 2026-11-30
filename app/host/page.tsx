@@ -176,6 +176,15 @@ export default function HostPage() {
             <span className="toggle-ui" />
             <span>Wi-Fi only</span>
           </label>
+          <label className="toggle" title="Hide what's up next and who queued each song, so people can guess">
+            <input
+              type="checkbox"
+              checked={party.obscure}
+              onChange={(e) => act({ action: "setObscure", obscure: e.target.checked })}
+            />
+            <span className="toggle-ui" />
+            <span>🙈 Obscure</span>
+          </label>
           <button className="btn btn-ghost btn-sm" onClick={() => setShowRemote(true)}>
             📱 Phone remote
           </button>
@@ -207,7 +216,8 @@ export default function HostPage() {
                 <div className="stage-title">{np.title}</div>
                 <div className="now-sub">
                   {np.channel}
-                  {np.duration ? ` · ${formatDuration(np.duration)}` : ""} · queued by <b>{np.addedBy}</b>
+                  {np.duration ? ` · ${formatDuration(np.duration)}` : ""} · queued by{" "}
+                  <b>{party.obscure ? "???" : np.addedBy}</b>
                 </div>
               </div>
               <div className="now-controls">
@@ -237,6 +247,7 @@ export default function HostPage() {
               <span className="label">
                 Up next · {party.queue.length}
                 {queueLength(party.queue) ? ` · ${queueLength(party.queue)}` : ""}
+                {party.obscure ? " · 🙈" : ""}
               </span>
               {party.queue.length > 1 ? (
                 <button
@@ -250,6 +261,7 @@ export default function HostPage() {
             <QueueList
               tracks={party.queue}
               host
+              obscure={party.obscure}
               onAction={(a: QueueAction) => act(a)}
               empty="Nothing up next. Scan the code!"
             />
@@ -264,7 +276,7 @@ export default function HostPage() {
             <div className="label">Phone remote</div>
             <Qr value={remoteUrl} className="qr-lg" />
             <p className="hint">
-              Scan this with <b>your</b> phone to get host controls (skip, pause, reorder, remove). Don&apos;t share
+              Scan this with <b>your</b> phone to get host controls (skip, pause, reorder, remove, obscure mode). Don&apos;t share
               this one, guests should use the code on screen.
             </p>
             <button className="btn btn-acid" onClick={() => setShowRemote(false)}>

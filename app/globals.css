@@ -542,17 +542,75 @@ img {
 
 .qitem,
 .result {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
   padding: 0.5rem;
   border: 1px solid transparent;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.35);
   animation: row-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.result,
+.qrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.qrow {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+button.qrow {
+  cursor: pointer;
+}
+button.qrow:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
 .qitem-mine {
   border-color: rgba(183, 255, 52, 0.25);
+}
+.qitem-open {
+  border-color: rgba(0, 240, 255, 0.4);
+  background: rgba(0, 240, 255, 0.06);
+}
+.qmore {
+  flex: none;
+  width: 1.6rem;
+  color: var(--muted);
+  text-align: center;
+}
+.qmenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  animation: row-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: 0 0 1rem rgba(255, 84, 112, 0.25);
+}
+.qthumb-mystery {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: linear-gradient(125deg, rgba(255, 43, 191, 0.55), rgba(0, 240, 255, 0.4), rgba(255, 159, 28, 0.5));
+  background-size: 200% 200%;
+  animation: mystery 3.5s ease-in-out infinite;
+  text-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.6);
+}
+@keyframes mystery {
+  50% {
+    background-position: 100% 50%;
+  }
 }
 @keyframes row-in {
   from {
@@ -578,6 +636,8 @@ img {
 .qmeta {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .qtitle {
   overflow: hidden;
@@ -598,11 +658,6 @@ img {
 }
 .qby {
   color: var(--magenta);
-}
-.qactions {
-  display: flex;
-  flex: none;
-  gap: 0.3rem;
 }
 .result-link {
   margin-top: 0.6rem;
@@ -909,6 +964,10 @@ img {
   gap: 0.5rem;
   margin-bottom: 0.6rem;
 }
+.obscure-note {
+  margin: 0 0 0.6rem;
+  color: var(--cyan);
+}
 .host-panel {
   display: flex;
   flex-direction: column;
@@ -1099,10 +1158,6 @@ img {
   }
   .now-art {
     width: 34%;
-  }
-  .qactions .icon-btn {
-    width: 2.2rem;
-    height: 2.2rem;
   }
   .qnum {
     display: none;

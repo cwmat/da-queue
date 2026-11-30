@@ -1,7 +1,7 @@
 import "server-only";
 import { kv, withLock } from "./store";
 import { clientIp, isPrivate, netKey } from "./net";
-import type { Party, PublicParty } from "./types";
+import type { Party, PublicParty, Track } from "./types";
 
 const TTL_SEC = 60 * 60 * 24 * 2; // parties evaporate 2 days after the last change
 const HISTORY_MAX = 25;
@@ -66,6 +66,7 @@ export async function createParty(req: Request): Promise<Party> {
       history: [],
       paused: false,
       lock: true,
+      obscure: false,
       allowedNets: ip && !isPrivate(ip) ? [netKey(ip)] : [],
     };
     await save(party);
@@ -119,9 +120,34 @@ export async function accessParty(code: string, req: Request): Promise<{ party: 
   return { party, host };
 }
 
-export function toPublic(p: Party, host: boolean): PublicParty {
+/** A queued song with everything that would spoil the guessing game removed. */
+function mystery(t: Track): Track {
+  return { id: t.id, videoId: "", title: "", channel: "", duration: t.duration, addedBy: "", guestId: "", addedAt: 0, mystery: true };
+}
+
+/**
+ * What a client is allowed to see. In obscure mode, guests only get the details
+ * of their own songs. Everything else is redacted here on the server, so peeking
+ * at the network tab doesn't spoil it. Host devices get everything and decide
+ * locally how much to show.
+ */
+export function toPublic(p: Party, host: boolean, req?: Request): PublicParty {
   const { hostToken: _t, allowedNets: _n, ...rest } = p;
-  return { ...rest, isHost: host, searchEnabled: Boolean(process.env.YOUTUBE_API_KEY) };
+  const out: PublicParty = {
+    ...rest,
+    obscure: Boolean(p.obscure),
+    isHost: host,
+    searchEnabled: Boolean(process.env.YOUTUBE_API_KEY),
+  };
+  if (p.obscure && !host) {
+    const me = req?.headers.get("x-guest-id") || null;
+    out.queue = p.queue.map((t) => (me && t.guestId === me ? t : mystery(t)));
+    out.history = [];
+    if (p.nowPlaying && p.nowPlaying.guestId !== me) {
+      out.nowPlaying = { ...p.nowPlaying, addedBy: "", guestId: "" };
+    }
+  }
+  return out;
 }
 
 export function errorResponse(e: unknown): Response {

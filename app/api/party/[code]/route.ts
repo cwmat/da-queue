@@ -7,7 +7,7 @@ export async function GET(req: Request, { params }: Ctx) {
   try {
     const { code } = await params;
     const { party, host } = await accessParty(code, req);
-    return Response.json(toPublic(party, host), { headers: { "Cache-Control": "no-store" } });
+    return Response.json(toPublic(party, host, req), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return errorResponse(e);
   }

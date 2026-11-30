@@ -52,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       return { track, position };
     });
 
-    return Response.json({ ...result, party: toPublic(party, host) });
+    return Response.json({ ...result, party: toPublic(party, host, req) });
   } catch (e) {
     return errorResponse(e);
   }
